@@ -83,6 +83,13 @@ const TARGETS: Record<DesktopBuildTarget, DesktopPackageTarget> = {
     builderPlatform: '--win',
     builderArch: '--x64',
   },
+  'win-arm64': {
+    name: 'win-arm64',
+    platform: 'win32',
+    arch: 'arm64',
+    builderPlatform: '--win',
+    builderArch: '--arm64',
+  },
 }
 
 /**
@@ -183,8 +190,9 @@ export function resolveDesktopPackageTarget(
   if (target.platform === 'linux' && (hostPlatform !== 'linux' || hostArch !== 'x64')) {
     throw new Error('desktop package: linux-x64 requires a Linux x64 build host')
   }
-  if (target.platform === 'win32' && (hostPlatform !== 'win32' || hostArch !== 'x64')) {
-    throw new Error('desktop package: win-x64 requires a Windows x64 build host')
+  // Packaging executes the target Electron, Python, and Node runtimes, so Windows hosts must match the target architecture.
+  if (target.platform === 'win32' && (hostPlatform !== 'win32' || hostArch !== target.arch)) {
+    throw new Error(`desktop package: ${name} requires a Windows ${target.arch} build host`)
   }
   if (target.platform === 'darwin' && hostPlatform !== 'darwin') {
     throw new Error(`desktop package: ${name} requires a macOS build host`)

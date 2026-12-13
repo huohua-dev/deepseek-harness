@@ -84,12 +84,17 @@ describe('desktop build paths', () => {
     expect(unpackedDesktopPaths(paths.unsignedArtifacts, 'linux-x64')).toEqual({
       executable: join(unpacked, 'deepseek-harness'), resources: join(unpacked, 'resources'),
     })
+    const windowsArm64 = join(paths.unsignedArtifacts, 'win-arm64-unpacked')
+    expect(unpackedDesktopPaths(paths.unsignedArtifacts, 'win-arm64')).toEqual({
+      executable: join(windowsArm64, 'DeepSeek Harness.exe'), resources: join(windowsArm64, 'resources'),
+    })
   })
 
   it('maps every target to the platform and architecture of the payload it prepares', () => {
     expect(desktopTargetPlatform('mac-arm64')).toEqual({ platform: 'darwin', arch: 'arm64' })
     expect(desktopTargetPlatform('mac-x64')).toEqual({ platform: 'darwin', arch: 'x64' })
     expect(desktopTargetPlatform('win-x64')).toEqual({ platform: 'win32', arch: 'x64' })
+    expect(desktopTargetPlatform('win-arm64')).toEqual({ platform: 'win32', arch: 'arm64' })
     expect(() => desktopTargetPlatform('linux-arm64' as 'mac-x64')).toThrow(/unsupported target/u)
   })
 
@@ -99,6 +104,8 @@ describe('desktop build paths', () => {
       DSH_DESKTOP_TARGET_ARCH: 'x64',
     }, 'darwin', 'arm64')).toBe('mac-x64')
     expect(resolveDesktopBuildTarget({}, 'win32', 'x64')).toBe('win-x64')
+    expect(resolveDesktopBuildTarget({}, 'win32', 'arm64')).toBe('win-x64')
+    expect(resolveDesktopBuildTarget({ DSH_DESKTOP_TARGET_PLATFORM: 'win32', DSH_DESKTOP_TARGET_ARCH: 'arm64' }, 'win32', 'arm64')).toBe('win-arm64')
     expect(resolveDesktopBuildTarget({}, 'linux', 'x64')).toBe('linux-x64')
     expect(desktopTargetPlatform('linux-x64')).toEqual({ platform: 'linux', arch: 'x64' })
     expect(() => desktopTargetBuildPaths('linux-arm64' as 'mac-x64')).toThrow(/unsupported target/u)

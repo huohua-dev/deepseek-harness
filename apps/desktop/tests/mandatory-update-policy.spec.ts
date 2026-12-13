@@ -190,6 +190,15 @@ describe('mandatory update policy', () => {
     await pending
     expect(request).not.toHaveBeenCalled()
   })
+
+  it('accepts Windows arm64 installations and rejects Linux arm64 installations', () => {
+    const config = resolveDesktopPolicyConfig({ ...deployment, authentication: 'anonymous' })!
+    const create = (platform: 'win32' | 'linux') => new DesktopMandatoryUpdatePolicy(config,
+      { ...identity, platform, arch: 'arm64' }, () => {}, vi.fn<typeof fetch>(), () => client)
+    const windows = create('win32')
+    instances.push(windows)
+    expect(() => create('linux')).toThrow('invalid installed client identity')
+  })
 })
 
 describe('policy deployment and page validation', () => {

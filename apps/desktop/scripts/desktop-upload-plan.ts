@@ -27,6 +27,7 @@ const TARGETS = {
   'mac-x64': { platform: 'darwin', arch: 'x64' },
   'linux-x64': { platform: 'linux', arch: 'x64' },
   'win-x64': { platform: 'win32', arch: 'x64' },
+  'win-arm64': { platform: 'win32', arch: 'arm64' },
 } as const satisfies Record<DesktopPackageTargetName, {
   readonly platform: NodeJS.Platform
   readonly arch: string
@@ -179,6 +180,7 @@ export async function createDesktopUploadPlan(
  * @returns Verified artifacts and build identity.
  */
 export async function validateDesktopUploadFiles(targetName: DesktopPackageTargetName, options: DesktopUploadPlanOptions) {
+  if (targetName === 'win-arm64') throw new Error('desktop upload: win-arm64 packages have no publication route')
   const target = TARGETS[targetName]
   const environment = options.environment ?? process.env
   const repositoryRoot = options.repositoryRoot ?? REPOSITORY_ROOT
