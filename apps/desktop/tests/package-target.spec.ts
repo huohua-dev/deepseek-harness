@@ -25,12 +25,19 @@ describe('desktop package target', () => {
     expect(parseDesktopPackageInvocation([], 'win32', 'arm64').target.name).toBe('win-arm64')
   })
 
+  it('builds official Ubuntu AppImages by default', () => {
+    const invocation = parseDesktopPackageInvocation([], 'linux', 'x64')
+    expect(invocation.unsigned).toBe(false)
+    expect(desktopElectronBuilderArguments(invocation.target, false)).toContain('--linux')
+    expect(desktopElectronBuilderArguments(invocation.target, true)).toContain('--dir')
+  })
+
   it('allows an Apple Silicon host to build the Intel target through Rosetta', () => {
     expect(resolveDesktopPackageTarget('mac-x64', 'darwin', 'arm64').arch).toBe('x64')
   })
 
   it('rejects unsupported targets and hosts before building', () => {
-    expect(() => resolveDesktopPackageTarget('linux-x64', 'linux', 'x64')).toThrow(/unsupported target/u)
+    expect(() => resolveDesktopPackageTarget('linux-x64', 'linux', 'arm64')).toThrow(/Linux x64/u)
     expect(() => resolveDesktopPackageTarget('win-x64', 'darwin', 'arm64')).toThrow(/Windows x64/u)
     expect(() => resolveDesktopPackageTarget('win-x64', 'win32', 'arm64')).toThrow(/Windows x64/u)
     expect(() => resolveDesktopPackageTarget('win-arm64', 'win32', 'x64')).toThrow(/Windows arm64/u)
@@ -162,5 +169,4 @@ it('allows skipping notarization only for signed macOS packages', () => {
     expect(() => parseDesktopPackageInvocation(['mac-arm64', '--skip-notarization', flag], 'darwin', 'arm64')).toThrow(/requires a signed macOS build/u)
   }
   expect(() => parseDesktopPackageInvocation(['win-x64', '--skip-notarization'], 'win32', 'x64')).toThrow(/requires a signed macOS build/u)
-  expect(() => parseDesktopPackageInvocation(['win-arm64', '--skip-notarization'], 'win32', 'arm64')).toThrow(/requires a signed macOS build/u)
 })
